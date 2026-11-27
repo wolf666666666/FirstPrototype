@@ -4,25 +4,20 @@ using UnityEngine;
 public enum GlassType
 {
     None,
-    Pint1,
-    Pint2,
-    Pint3,
-    Cocktail1,
-    Cocktail2,
+    Martini,
+    Hurricane,
+    Tumbler,
+    Margarita,
+    HiBall,
     Shot
-}
-
-public enum BeerType
-{
-    None,
-    Lager,
-    Ale,
-    Stout
 }
 
 public enum SpiritType
 {
     None,
+    Whiskey,
+    Tequila,
+    Jager,
     Vodka,
     Gin,
     Rum
@@ -40,11 +35,9 @@ public class DrinkRecipe : ScriptableObject
 {
     public string drinkName;
     public GlassType glass;
-    public BeerType beer;
-    public int beerUnits;
-    public SpiritType spirit;
-    public int spiritUnits;
-    public MixerType mixer;
-    public int mixerUnits;
+
+    public List<SpiritAmount> spirits = new List<SpiritAmount>();
+    public List<MixerAmount> mixers = new List<MixerAmount>();
+
     public int iceUnits;
 }

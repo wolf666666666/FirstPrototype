@@ -9,7 +9,6 @@ public class CustomerFlowManager : MonoBehaviour
     public CustomerOrderManager orderManager;
     public WinScreen winScreen;
 
-    [Header("Timing")]
     public float nextCustomerDelay = 1.5f;
 
     private void Awake()
@@ -27,13 +26,10 @@ public class CustomerFlowManager : MonoBehaviour
             return;
         }
 
-        // Give this customer their predetermined order.
         orderManager.GiveCurrentOrder();
 
-        // Set up this customer's dialogue.
         customer.dialogueTrigger.inkJSON = customer.preOrderDialogue;
 
-        // Show their dialogue indicator.
         customer.dialogueTrigger.ShowVisualCue();
     }
 
@@ -47,10 +43,8 @@ public class CustomerFlowManager : MonoBehaviour
             return;
         }
 
-        // Automatically start post-order dialogue.
         DialogueManager.GetInstance().EnterDialogueMode(customer.postOrderDialogue,
         
-            // Dialogue finished
             () =>
             {
                 if (customer.dialogueAnimator != null)
@@ -61,7 +55,6 @@ public class CustomerFlowManager : MonoBehaviour
                 CustomerDialogueFinished();
             },
 
-            // Dialogue started
             () =>
             {
                 if (customer.dialogueAnimator != null)
@@ -82,7 +75,6 @@ public class CustomerFlowManager : MonoBehaviour
             return;
         }
 
-        // Tell this customer's own movement manager to leave.
         customer.movementManager.WalkOut();    
     }
 

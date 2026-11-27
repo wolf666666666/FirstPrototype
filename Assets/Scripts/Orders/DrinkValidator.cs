@@ -9,59 +9,48 @@ public class DrinkValidator : MonoBehaviour
             return false;
         }
 
-        // Check the glass type
         if (glass.glassType != recipe.glass)
         {
             Debug.Log("Wrong glass.");
             return false;
         }
 
-        // Check beer
-        if (recipe.beer != BeerType.None)
+        if (glass.spirits.Count != recipe.spirits.Count)
         {
-            if (glass.beers.Count != recipe.beerUnits)
-            {
-                Debug.Log("Wrong amount of beer.");
-                return false;
-            }
+            Debug.Log("Incorrect number of spirit types.");
+            return false;
+        }
+        foreach (SpiritAmount requiredSpirit in recipe.spirits)
+        {
+            SpiritAmount actualSpirit = glass.spirits.Find(x => x.spirit == requiredSpirit.spirit);
 
-            if (!glass.beers.Contains(recipe.beer))
+            if (actualSpirit == null || actualSpirit.units != requiredSpirit.units)
             {
-                Debug.Log("Wrong beer.");
+                Debug.Log("Incorrect spirit or spirit quantity: " + requiredSpirit.spirit);
                 return false;
             }
         }
 
-        // Check spirit
-        if (recipe.spirit != SpiritType.None)
+        if (glass.mixers.Count != recipe.mixers.Count)
         {
-            if (glass.spirits.Count != recipe.spiritUnits)
-            {
-                Debug.Log("Wrong amount of spirit.");
-                return false;
-            }
+            Debug.Log("Incorrect number of mixer types.");
+            return false;
+        }
+        foreach (MixerAmount requiredMixer in recipe.mixers)
+        {
+            MixerAmount actualMixer = glass.mixers.Find(x => x.mixer == requiredMixer.mixer);
 
-            if (!glass.spirits.Contains(recipe.spirit))
+            if (actualMixer == null || actualMixer.units != requiredMixer.units)
             {
-                Debug.Log("Wrong spirit.");
+                Debug.Log("Incorrect mixer or mixer quantity: " + requiredMixer.mixer);
                 return false;
             }
         }
 
-        // Check mixer
-        if (recipe.mixer != MixerType.None)
+        if (glass.iceUnits != recipe.iceUnits)
         {
-            if (glass.mixers.Count != recipe.mixerUnits)
-            {
-                Debug.Log("Wrong amount of mixer.");
-                return false;
-            }
-
-            if (!glass.mixers.Contains(recipe.mixer))
-            {
-                Debug.Log("Wrong mixer.");
-                return false;
-            }
+            Debug.Log("Incorrect amount of ice.");
+            return false;
         }
 
         Debug.Log("Drink is correct!");

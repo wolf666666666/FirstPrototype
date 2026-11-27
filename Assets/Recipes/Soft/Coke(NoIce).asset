@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrinkRecipe
   drinkName: Coke(NoIce)
   glass: 5
-  beer: 0
-  beerUnits: 0
-  spirit: 2
-  spiritUnits: 0
-  mixer: 1
-  mixerUnits: 8
+  spirits: []
+  mixers:
+  - mixer: 1
+    units: 8
   iceUnits: 0

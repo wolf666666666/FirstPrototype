@@ -5,20 +5,22 @@ using UnityEngine;
 public class CustomerMovementManager : MonoBehaviour
 {
     public float walkSpeed = 3f;
+    public float walkSpeedTwo = 1f;
     public float scaleSpeed = 0.025f;
 
-    [Header("Movement Points")]
-    public Transform barPosition;
+    public Transform doorPosition;
     public Transform leavePosition;
+    public Transform finalPosition;
 
-    [Header("Managers")]
     public CustomerFlowManager customerFlowManager;
+    public DoorController doorController;
 
-    [Header("Customer Visual")]
     public Vector3 finalScale = new Vector3(0.075f, 0.075f, 0f);
 
-    [Header("Animation")]
     public Animator animator;
+
+    public SpriteRenderer sprite;
+    public int sortingOrder = 0;
 
     private bool walkingIn;
     private bool walkingOut;
@@ -28,15 +30,21 @@ public class CustomerMovementManager : MonoBehaviour
     {
         if (walkingIn)
         {
-            WalkTowards(barPosition);
+            WalkTowards(doorPosition);
 
-            if (HasReached(barPosition))
+            if (HasReached(doorPosition))
             {
                 walkingIn = false;
+                sprite.sortingOrder = 4;
                 scaling = true;
 
                 animator.SetBool("IsWalking", false);
                 animator.SetBool("IsScaling", true);
+
+                if (doorController != null)
+                {
+                    doorController.OpenDoors();
+                }
             }
         }
 
@@ -44,9 +52,16 @@ public class CustomerMovementManager : MonoBehaviour
         {
             transform.localScale = Vector3.MoveTowards(transform.localScale,finalScale,scaleSpeed * Time.deltaTime);
 
-            if (Vector3.Distance(transform.localScale, finalScale) < 0.001f)
+            transform.position = Vector3.MoveTowards(transform.position,finalPosition.position,walkSpeedTwo * Time.deltaTime);
+
+            bool reachedScale = Vector3.Distance(transform.localScale, finalScale) < 0.001f;
+            bool reachedPosition = Vector3.Distance(transform.position, finalPosition.position) < 0.01f;
+
+            if (reachedScale && reachedPosition)
             {
                 transform.localScale = finalScale;
+                transform.position = finalPosition.position;
+
                 scaling = false;
 
                 animator.SetBool("IsScaling", false);
@@ -80,6 +95,7 @@ public class CustomerMovementManager : MonoBehaviour
 
     public void WalkIn()
     {
+        sprite.sortingOrder = 2;
         walkingIn = true;
         walkingOut = false;
         scaling = false;
@@ -102,10 +118,6 @@ public class CustomerMovementManager : MonoBehaviour
         if (customerFlowManager != null)
         {
             customerFlowManager.CustomerArrived();
-        }
-        else
-        {
-            Debug.LogError("CustomerMovementManager has NO CustomerFlowManager assigned!");
         }
     }
 

@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrinkRecipe
   drinkName: Lemonade
   glass: 5
-  beer: 0
-  beerUnits: 0
-  spirit: 2
-  spiritUnits: 0
-  mixer: 2
-  mixerUnits: 7
+  spirits: []
+  mixers:
+  - mixer: 2
+    units: 7
   iceUnits: 1

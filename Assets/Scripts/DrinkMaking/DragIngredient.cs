@@ -5,7 +5,7 @@ using UnityEngine;
 public class BottleIngredient : DraggableObject
 {
     private Ingredient ingredient;
-    private CocktailGlassTarget currentTarget;
+    private Glass currentGlass;
 
     protected override void Awake()
     {
@@ -18,11 +18,11 @@ public class BottleIngredient : DraggableObject
     {
         base.OnTriggerEnter2D(collision);
 
-        CocktailGlassTarget target = collision.GetComponent<CocktailGlassTarget>();
+        Glass glass = collision.GetComponentInParent<Glass>();
 
-        if (target != null)
+        if (glass != null)
         {
-            currentTarget = target;
+            currentGlass = glass;
         }
     }
 
@@ -30,25 +30,29 @@ public class BottleIngredient : DraggableObject
     {
         base.OnTriggerExit2D(collision);
 
-        // IMPORTANT:
-        // Do not clear currentTarget here.
-        // The bottle may leave the target because it is
-        // returning to its starting position after being dropped.
+        Glass glass = collision.GetComponentInParent<Glass>();
+
+        if (glass != null && glass == currentGlass)
+        {
+            currentGlass = null;
+        }
     }
 
     protected override void OnDropped()
     {
-        if (currentTarget != null)
+        if (currentGlass != null)
         {
-            currentTarget.AddIngredient(ingredient);
-        }
-        else
-        {
-            Debug.LogWarning("Bottle was not dropped onto cocktail glass");
+            GlassContents contents = currentGlass.GetComponent<GlassContents>();
+
+            if (contents != null && ingredient != null)
+            {
+                ingredient.AddToGlass(contents);
+                Debug.Log("Ingredient added to " + currentGlass.name);
+            }
         }
 
         base.OnDropped();
 
-        currentTarget = null;
+        currentGlass = null;
     }
 }

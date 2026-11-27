@@ -3,16 +3,15 @@ using UnityEngine;
 // Script for pourable ingredients. Adds whichever ingredient is assigned when button is held, adds one unit per sedond, stops adding when button is released or glass is full.
 public class PourIngredient : MonoBehaviour
 {
-    // Script for ingredients that are poured and add multiple units over time.
     public Ingredient ingredient;
 
-    [Header("Pour Settings")]
     public float unitsPerSecond = 2f;
+    private float unitTimer = 0f;
 
     private bool clickable;
     private bool pouring;
-
-    private float unitTimer = 0f;
+    
+    public SodaGun sodaGun;
 
     private void Awake()
     {
@@ -46,7 +45,13 @@ public class PourIngredient : MonoBehaviour
             return;
         }
 
-        // Mouse button pressed
+        if (sodaGun == null || !sodaGun.InPosition)
+        {
+            pouring = false;
+            unitTimer = 0f;
+            return;
+        }
+
         if (Input.GetMouseButtonDown(0))
         {
             pouring = true;
@@ -55,7 +60,6 @@ public class PourIngredient : MonoBehaviour
             Debug.Log("Started pouring " + ingredient.gameObject.name);
         }
 
-        // Mouse button released
         if (Input.GetMouseButtonUp(0))
         {
             pouring = false;
@@ -64,7 +68,6 @@ public class PourIngredient : MonoBehaviour
             Debug.Log("Stopped pouring");
         }
 
-        // Continue pouring while held
         if (pouring)
         {
             Pour();

@@ -3,14 +3,29 @@ using UnityEngine;
 
 // Script for glass contents. Keeps track of glass type, allows ingredients and ice to be added to glass and keeps track of current units, sets maximum capacity based on glass type. 
 
+
+[System.Serializable]
+public class SpiritAmount
+{
+    public SpiritType spirit;
+    public int units;
+}
+
+[System.Serializable]
+public class MixerAmount
+{
+    public MixerType mixer;
+    public int units;
+}
+
+
 public class GlassContents : MonoBehaviour
 {
     public static GlassContents Instance;
     public GlassType glassType;
 
-    public List<BeerType> beers = new List<BeerType>();
-    public List<SpiritType> spirits = new List<SpiritType>();
-    public List<MixerType> mixers = new List<MixerType>();
+    public List<SpiritAmount> spirits = new List<SpiritAmount>();
+    public List<MixerAmount> mixers = new List<MixerAmount>();
 
     public int currentUnits = 0;
     public int iceUnits = 0;
@@ -21,13 +36,13 @@ public class GlassContents : MonoBehaviour
         {
             switch (glassType)
             {
-                case GlassType.Pint1:
-                case GlassType.Pint2:
-                case GlassType.Pint3:
-                case GlassType.Cocktail1:
+                case GlassType.Hurricane:
+                case GlassType.HiBall:
                 return 8;
 
-                case GlassType.Cocktail2:
+                case GlassType.Martini:
+                case GlassType.Margarita:
+                case GlassType.Tumbler:
                 return 4;
 
                 case GlassType.Shot:
@@ -49,21 +64,6 @@ public class GlassContents : MonoBehaviour
         return currentUnits + units <= MaxCapacity;
     }
 
-    public void AddBeer(BeerType beer, int units)
-    {
-        if (!CanAddUnits(units))
-        {
-            Debug.Log("Glass is full!");
-            return;
-        }
-
-        beers.Add(beer);
-        currentUnits += units;
-
-        Debug.Log("Added " + units + " units of " + beer);
-        Debug.Log("Glass: " + currentUnits + "/" + MaxCapacity);
-    }
-
     public void AddSpirit(SpiritType spirit, int units)
     {
         if (!CanAddUnits(units))
@@ -72,7 +72,17 @@ public class GlassContents : MonoBehaviour
             return;
         }
 
-        spirits.Add(spirit);
+        SpiritAmount existingSpirit = spirits.Find(x => x.spirit == spirit);
+
+        if (existingSpirit != null)
+        {
+            existingSpirit.units += units;
+        }
+        else
+        {
+            spirits.Add(new SpiritAmount { spirit = spirit, units = units });
+        }
+
         currentUnits += units;
 
         Debug.Log("Added " + units + " units of " + spirit);
@@ -87,7 +97,17 @@ public class GlassContents : MonoBehaviour
             return;
         }
 
-        mixers.Add(mixer);
+        MixerAmount existingMixer = mixers.Find(x => x.mixer == mixer);
+
+        if (existingMixer != null)
+        {
+            existingMixer.units += units;
+        }
+        else
+        {
+            mixers.Add(new MixerAmount { mixer = mixer, units = units });
+        }
+
         currentUnits += units;
 
         Debug.Log("Added " + units + " units of " + mixer);
@@ -110,7 +130,6 @@ public class GlassContents : MonoBehaviour
 
     public void EmptyGlass()
     {
-        beers.Clear();
         spirits.Clear();
         mixers.Clear();
 
